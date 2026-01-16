@@ -125,7 +125,23 @@ def create_workplace_assistant():
                 raise ImportError("azure-ai-projects not installed")
 
             # <sharepoint_tool_setup>
+            #  sharepoint_site_url = os.environ.get("SHAREPOINT_SITE_URL")
+            
+            # if sharepoint_site_url:
+            #     print(f"   Site URL: {sharepoint_site_url}")
+            #     sharepoint_tool = SharepointTool(
+            #         connection_id=connection_id,
+            #         grounding_parameters=SharepointGroundingToolParameters(
+            #             site_urls=[sharepoint_site_url]
+            #         )
+            #     )
+            # else:
+            #     # Try without site_url (may fail if connection doesn't have it configured)
+            #     sharepoint_tool = SharepointTool(connection_id=connection_id)
+            
             # Create SharePoint tool with the full ARM resource ID
+            # NOTE: The site_url must be configured in the Azure AI Foundry connection.
+            # The current SDK version (1.2.x) does not support passing site_url programmatically.
             sharepoint_tool = SharepointTool(connection_id=connection_id)
             print(f"✅ SharePoint tool configured successfully")
             # </sharepoint_tool_setup>
@@ -458,7 +474,12 @@ def chat_with_assistant(agent_id, message):
             
             return "No response from assistant", 'completed'
         else:
-            return f"Run ended with status: {run.status}", run.status
+            # Print detailed error information for debugging
+            error_msg = f"Run ended with status: {run.status}"
+            if hasattr(run, 'last_error') and run.last_error:
+                error_msg += f"\n   Error code: {run.last_error.code}"
+                error_msg += f"\n   Error message: {run.last_error.message}"
+            return error_msg, run.status
         
     except Exception as e:
         return f"Error in conversation: {str(e)}", 'failed'
