@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: system-utility-agent-azd
+
+services:
+  system-utility-agent:
+    project: ./src/SystemUtilityAgent
+    host: containerapp
+    language: python
+    docker:
+      path: ./Dockerfile
+      context: .
+
+hooks:
+  postprovision:
+    shell: sh
+    run: |
+      echo "Agent deployed successfully!"
+      echo "Container App URL: ${SERVICE_SYSTEM_UTILITY_AGENT_ENDPOINT}"
